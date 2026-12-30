@@ -148,3 +148,24 @@ Kết quả kiểm tra trùng lặp cho thấy toàn bộ **5.110 dòng** của 
    ```bash
    streamlit run app.py --server.port 8501 &>/dev/null &
    cloudflared tunnel --url http://localhost:8501
+   ```
+3. Mở đường link `trycloudflare.com` được tạo ra trên trình duyệt để sử dụng ứng dụng.
+
+*(Lưu ý: Ứng dụng và kết quả nghiên cứu chỉ phục vụ mục đích học tập, không thay thế chẩn đoán của bác sĩ.)*
+
+## 13. Kết luận
+
+Đề tài đã xây dựng hoàn chỉnh quy trình ứng dụng học máy không rò rỉ dữ liệu cho bài toán phân loại và dự đoán nguy cơ đột quỵ từ hai bộ dữ liệu công khai trên Kaggle, đồng thời tạo được tập kiểm chứng ngoài độc lập gồm **38.280 bệnh nhân (534 ca đột quỵ)**.
+
+Kết quả thực nghiệm cho thấy trên tập kiểm chứng ngoài, **SMOTE không vượt `class_weight` ở mô hình nào**, làm giảm hiệu năng của các mô hình dựa trên cây so với không xử lý, và chỉ có ích với SVM (nơi `class_weight` cũng cho hiệu quả tương đương). Năm trong sáu mô hình được chọn không xử lý mất cân bằng, riêng **SVM** sử dụng `class_weight` (đạt CV PR-AUC cao nhất **19,45%**). Trên tập kiểm chứng ngoài, các mô hình đạt **ROC-AUC từ 82,6% đến 85,0%** (79,3% đến 81,8% ở nhóm người lớn từ 18 tuổi), trong đó Logistic Regression, SVM và Random Forest cùng đạt **85,0%**. Hiệu chuẩn xác suất sigmoid đưa Brier score từ khoảng 0,15–0,19 (khi dùng SMOTE/class_weight) về khoảng 0,04, đồng thời cho thấy xác suất cần hiệu chuẩn lại khi tỷ lệ nền của quần thể thay đổi.
+
+Kết quả nghiên cứu còn hạn chế do quy mô Tập 1 nhỏ (199 ca đột quỵ khi huấn luyện), Precision thấp (4,3% đến 5,6% trên tập ngoài), dữ liệu công khai chưa rõ nguồn gốc quần thể và ứng dụng chỉ chạy tạm thời trên Google Colab.
+
+## 14. Hướng phát triển
+
+* Bổ sung các biến lâm sàng có giá trị tiên lượng (huyết áp đo trực tiếp, lipid máu, rung nhĩ, tiền sử gia đình) và dữ liệu từ bệnh viện trong nước để kiểm chứng trên quần thể Việt Nam.
+* Nghiên cứu thêm các kỹ thuật hiệu chuẩn khác (isotonic, hiệu chuẩn theo nhóm tuổi) và ước lượng tỷ lệ nền của quần thể đích để tự động điều chỉnh xác suất.
+* Thử nghiệm các mô hình có tính giải thích nội tại như Explainable Boosting Machine (EBM) và so sánh với SHAP.
+* Phân tích tính công bằng thuật toán (fairness) giữa các nhóm giới tính và độ tuổi; đánh giá chi phí – lợi ích khi chọn ngưỡng sàng lọc.
+* Triển khai ứng dụng web lên hạ tầng ổn định (ví dụ Streamlit Community Cloud) thay cho Google Colab.
+````[cite: 2]
